@@ -13,9 +13,15 @@ def hash_password(password: str) -> str:
 
 def verify_password(password: str, stored: str) -> bool:
     try:
-        _, iters, salt_b64, dk_b64 = stored.split("$")
-        dk = hashlib.pbkdf2_hmac("sha256", password.encode(), base64.b64decode(salt_b64), int(iters))
-        return hmac.compare_digest(dk, base64.b64decode(dk_b64))
+        algo, iters, salt_s, dk_s = stored.strip().split("$")
+        if algo == "pbkdf2-sha256":  # static tools owner hash: hex salt/dk
+            salt, expected = bytes.fromhex(salt_s), bytes.fromhex(dk_s)
+        elif algo == "pbkdf2":  # app format: base64 salt/dk
+            salt, expected = base64.b64decode(salt_s), base64.b64decode(dk_s)
+        else:
+            return False
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, int(iters), dklen=len(expected))
+        return hmac.compare_digest(dk, expected)
     except Exception:
         return False
 
