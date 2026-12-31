@@ -377,10 +377,13 @@ def list_domains(user: User = Depends(current_user), db: Session = Depends(get_d
 def verify_domain(domain_id: int, payload: VerifyRequest,
                   user: User = Depends(current_user), db: Session = Depends(get_db)):
     domain = own_domain(db, user, domain_id)
-    if payload.method not in ("dns", "http"):
+    # "well_known"/"file" are accepted aliases for the HTTP file check so an
+    # older cached frontend cannot break verification with a naming mismatch.
+    method = {"well_known": "http", "file": "http"}.get(payload.method, payload.method)
+    if method not in ("dns", "http"):
         raise HTTPException(400, "method must be 'dns' or 'http'")
-    audit(db, "verification_attempt", domain.hostname, f"method={payload.method}", user_id=user.id)
-    ok, detail = (verification.verify_dns(domain) if payload.method == "dns"
+    audit(db, "verification_attempt", domain.hostname, f"method={method}", user_id=user.id)
+    ok, detail = (verification.verify_dns(domain) if method == "dns"
                   else verification.verify_http(domain))
     if not ok:
         audit(db, "verification_failed", domain.hostname, detail, user_id=user.id)
