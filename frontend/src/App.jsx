@@ -1155,8 +1155,8 @@ function DomainRow({ domain, highlighted, go, notify, onChanged }) {
               <h3>Well-known file</h3>
               <CodeRow label="File URL" value={domain.well_known?.url} />
               <CodeRow label="File content (token)" value={domain.well_known?.content || domain.token} />
-              <button type="button" className="btn btn-secondary btn-sm" disabled={!!busy} onClick={() => verify('well_known')}>
-                {busy === 'well_known' ? <Loader2 size={14} className="spin" /> : <Check size={14} />} Verify via file
+              <button type="button" className="btn btn-secondary btn-sm" disabled={!!busy} onClick={() => verify('http')}>
+                {busy === 'http' ? <Loader2 size={14} className="spin" /> : <Check size={14} />} Verify via file
               </button>
             </div>
           </div>
