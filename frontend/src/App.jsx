@@ -1522,8 +1522,8 @@ function Pricing({ user, notify, go }) {
     } catch {
       data = {
         order_email: ORDER_EMAIL,
-        subject: `VibeCheck ${plan.name} plan order ($${plan.price}/month)`,
-        body: `Assalam o Alaikum,\n\nI want to order the VibeCheck ${plan.name} plan ($${plan.price}/month).\n\nName: ${user?.name || ''}\nAccount email: ${user?.email || ''}\nCurrent plan: ${planLabel(user?.plan_name || user?.plan)}\n\nPlease reply with payment details and plan activation steps.\n\nThank you.`,
+        subject: `VibeCheck ${plan.name} plan order (${plan.price ? `$${plan.price}/month` : 'custom'})`,
+        body: `Assalam o Alaikum,\n\nI want to order the VibeCheck ${plan.name} plan (${plan.price ? `$${plan.price}/month` : 'custom pricing'}).\n\nName: ${user?.name || ''}\nAccount email: ${user?.email || ''}\nCurrent plan: ${planLabel(user?.plan_name || user?.plan)}\n\nPlease reply with payment details and plan activation steps.\n\nThank you.`,
       }
     }
     setOrder({ plan, loading: false, data: { order_email: ORDER_EMAIL, ...data } })
@@ -1566,7 +1566,7 @@ function Pricing({ user, notify, go }) {
       {order && (
         <section className="card order-panel" ref={panelRef} aria-live="polite">
           <div className="card-head">
-            <h2><Mail size={16} /> {t('orderTitle')} — {order.plan.name} (${order.plan.price}{t('perMonth')})</h2>
+            <h2><Mail size={16} /> {t('orderTitle')} — {order.plan.name} ({order.plan.price ? `$${order.plan.price}${t('perMonth')}` : 'Custom'})</h2>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOrder(null)}><X size={14} /> {t('close')}</button>
           </div>
           {order.loading ? (
