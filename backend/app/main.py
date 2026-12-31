@@ -300,13 +300,14 @@ def upgrade_request(payload: UpgradeRequest, user: User = Depends(current_user),
     if plan not in PLANS:
         raise HTTPException(400, "plan must be basic|standard|premium|enterprise")
     subject = f"VibeCheck {plan.capitalize()} plan order" + (f" (${PLANS[plan]})" if PLANS[plan] else " (custom)")
+    price_label = f"${PLANS[plan]}" if PLANS[plan] else "custom pricing"
     body = (f"Hi, I want to upgrade my VibeCheck account ({user.email}) "
-            f"to the {plan.capitalize()} plan (${PLANS[plan]}). "
+            f"to the {plan.capitalize()} plan ({price_label}). "
             "Please send me the payment link and next steps.")
     db.add(Alert(user_id=user.id, kind="upgrade_request",
-                 message=f"{plan} ${PLANS[plan]} order requested", status="recorded"))
+                 message=f"{plan} {price_label} order requested", status="recorded"))
     db.commit()
-    audit(db, "upgrade_requested", "", f"{plan} ${PLANS[plan]}", user_id=user.id)
+    audit(db, "upgrade_requested", "", f"{plan} {price_label}", user_id=user.id)
     return {"order_email": ORDER_EMAIL, "subject": subject, "body": body,
             "plan": plan, "price_usd": PLANS[plan]}
 
